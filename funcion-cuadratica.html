@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Función Cuadrática — Cuaderno interactivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #faf9f4;
+    --paper-line: #cfd9e3;
+    --ink: #1b3a5c;
+    --ink-soft: #4a5f78;
+    --red: #c1440e;
+    --red-soft: #e6764a;
+    --green: #3f7d55;
+    --green-bg: #e7f1e9;
+    --amber: #b8860b;
+    --card: #ffffff;
+    --shadow: 0 2px 10px rgba(27,58,92,0.08);
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0/28px 28px,
+      linear-gradient(90deg, var(--paper-line) 1px, transparent 1px) 0 0/28px 28px,
+      var(--paper);
+    color:var(--ink);
+    font-family:'Source Sans 3', sans-serif;
+    line-height:1.6;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  a{color:var(--red);}
+  h1,h2,h3{font-family:'Fraunces', serif; color:var(--ink); margin:0 0 .3em;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:.78rem; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--red); font-weight:700; margin-bottom:.5rem; display:block;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px;}
+  header.hero{padding:64px 0 24px;}
+  .hero-inner{max-width:760px;}
+  .hero h1{font-size:clamp(2.2rem, 5vw, 3.4rem); font-weight:700; line-height:1.05;}
+  .hero p.lead{font-size:1.15rem; color:var(--ink-soft); max-width:620px;}
+  nav.toc{
+    display:flex; gap:6px; flex-wrap:wrap; padding:14px 0 40px;
+    font-family:'JetBrains Mono', monospace; font-size:.85rem;
+  }
+  nav.toc a{
+    color:var(--ink); text-decoration:none; padding:6px 14px;
+    border:1.5px solid var(--ink); border-radius:999px; transition:.15s;
+  }
+  nav.toc a:hover{background:var(--ink); color:var(--paper);}
+
+  section{padding:52px 0;}
+  section + section{border-top:1.5px dashed var(--paper-line);}
+
+  .card{
+    background:var(--card); border-radius:var(--radius);
+    box-shadow:var(--shadow); border:1px solid #eef1f4;
+  }
+
+  /* --- SIMULATOR --- */
+  #simulador .card{padding:28px; display:grid; grid-template-columns: 1.1fr .9fr; gap:32px;}
+  @media (max-width:760px){#simulador .card{grid-template-columns:1fr;}}
+  .graph-box canvas{width:100%; height:auto; display:block; border-radius:10px; background:#fff;}
+  .controls h3{font-size:1.05rem; margin-bottom:1rem;}
+  .slider-row{margin-bottom:20px;}
+  .slider-row label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:'JetBrains Mono', monospace; font-size:.9rem; margin-bottom:6px;
+  }
+  .slider-row .letter{color:var(--red); font-weight:700; font-size:1.1rem;}
+  .slider-row .val{font-weight:600;}
+  input[type=range]{
+    width:100%; -webkit-appearance:none; height:6px; border-radius:3px;
+    background:var(--paper-line); outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:20px; height:20px; border-radius:50%;
+    background:var(--red); cursor:pointer; border:3px solid #fff; box-shadow:0 0 0 1.5px var(--red);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:20px; height:20px; border-radius:50%; background:var(--red);
+    cursor:pointer; border:3px solid #fff; box-shadow:0 0 0 1.5px var(--red);
+  }
+  .readout{
+    margin-top:18px; padding:16px; background:var(--paper);
+    border-radius:10px; font-family:'JetBrains Mono', monospace; font-size:.88rem;
+  }
+  .readout div{margin-bottom:6px; display:flex; justify-content:space-between; gap:8px;}
+  .readout .k{color:var(--ink-soft);}
+  .readout .v{font-weight:700; text-align:right;}
+  .badge{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.75rem;
+    padding:2px 8px; border-radius:6px; font-weight:700; margin-top:4px;
+  }
+  .badge.pos{background:var(--green-bg); color:var(--green);}
+  .badge.neg{background:#fbe9e4; color:var(--red);}
+  .badge.zero{background:#fdf3d9; color:var(--amber);}
+
+  /* --- THEORY --- */
+  .theory-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:20px; margin-top:24px;}
+  .theory-card{padding:22px 24px;}
+  .theory-card .num{
+    font-family:'Fraunces',serif; font-style:italic; color:var(--paper-line);
+    font-size:2.4rem; line-height:1; margin-bottom:4px;
+  }
+  .formula{
+    font-family:'JetBrains Mono', monospace; background:var(--paper);
+    padding:10px 14px; border-radius:8px; display:inline-block; margin:8px 0;
+    border-left:3px solid var(--red);
+  }
+  .example{
+    margin-top:10px; padding-top:10px; border-top:1px dashed var(--paper-line);
+    font-size:.92rem; color:var(--ink-soft);
+  }
+
+  /* --- ACTIVIDADES --- */
+  .quiz-item{padding:24px; margin-bottom:18px;}
+  .quiz-item p.q{font-weight:600; margin:0 0 14px; font-size:1.02rem;}
+  .options{display:grid; gap:10px;}
+  .opt{
+    display:block; width:100%; text-align:left; padding:12px 16px;
+    border:1.5px solid var(--paper-line); border-radius:9px; background:#fff;
+    cursor:pointer; font-family:'Source Sans 3',sans-serif; font-size:.96rem;
+    transition:.12s; color:var(--ink);
+  }
+  .opt:hover{border-color:var(--red-soft);}
+  .opt.selected{border-color:var(--ink); background:var(--paper);}
+  .opt.correct{border-color:var(--green); background:var(--green-bg); color:var(--green); font-weight:600;}
+  .opt.incorrect{border-color:var(--red); background:#fbe9e4; color:var(--red); font-weight:600;}
+  .feedback{margin-top:12px; font-size:.9rem; font-weight:600; min-height:1.2em;}
+  .feedback.ok{color:var(--green);}
+  .feedback.bad{color:var(--red);}
+
+  .numeric-check{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:6px;}
+  .numeric-check input{
+    font-family:'JetBrains Mono',monospace; font-size:.95rem; padding:9px 12px;
+    border:1.5px solid var(--paper-line); border-radius:8px; width:110px;
+  }
+  .btn{
+    font-family:'JetBrains Mono', monospace; font-size:.85rem; font-weight:700;
+    background:var(--ink); color:#fff; border:none; padding:9px 18px;
+    border-radius:8px; cursor:pointer; transition:.15s;
+  }
+  .btn:hover{background:var(--red);}
+
+  #resumen{padding:18px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;}
+  #resumen .score{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.1rem;}
+
+  footer{padding:40px 0 60px; text-align:center; color:var(--ink-soft); font-size:.85rem;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <span class="eyebrow">Matemática · Nivel medio</span>
+    <h1>Función cuadrática</h1>
+    <p class="lead">Explorá cómo los coeficientes a, b y c moldean la parábola, repasá la teoría esencial y poné a prueba lo que aprendiste con actividades autocorrectivas.</p>
+  </div>
+  <div class="wrap">
+    <nav class="toc">
+      <a href="#simulador">① Simulador</a>
+      <a href="#teoria">② Teoría</a>
+      <a href="#actividades">③ Actividades</a>
+    </nav>
+  </div>
+</header>
+
+<section id="simulador">
+  <div class="wrap">
+    <span class="eyebrow">01 — Simulador</span>
+    <h2>Movés los parámetros, cambia la parábola</h2>
+    <p style="max-width:620px; color:var(--ink-soft);">La función tiene la forma <strong>f(x) = ax² + bx + c</strong>. Deslizá cada control y observá qué le pasa al vértice, a las raíces y a la abertura de la curva.</p>
+
+    <div class="card" style="margin-top:24px;">
+      <div class="graph-box">
+        <canvas id="graph" width="600" height="600"></canvas>
+      </div>
+      <div class="controls">
+        <h3>f(x) = <span id="formula-live">x²</span></h3>
+
+        <div class="slider-row">
+          <label><span><span class="letter">a</span> — abertura y sentido</span> <span class="val" id="val-a">1</span></label>
+          <input type="range" id="slider-a" min="-3" max="3" step="0.1" value="1">
+        </div>
+        <div class="slider-row">
+          <label><span><span class="letter">b</span> — desplaza el vértice</span> <span class="val" id="val-b">0</span></label>
+          <input type="range" id="slider-b" min="-10" max="10" step="0.5" value="0">
+        </div>
+        <div class="slider-row">
+          <label><span><span class="letter">c</span> — ordenada al origen</span> <span class="val" id="val-c">0</span></label>
+          <input type="range" id="slider-c" min="-10" max="10" step="0.5" value="0">
+        </div>
+
+        <div class="readout">
+          <div><span class="k">Vértice</span><span class="v" id="out-vertice">(0, 0)</span></div>
+          <div><span class="k">Eje de simetría</span><span class="v" id="out-eje">x = 0</span></div>
+          <div><span class="k">Discriminante (Δ)</span><span class="v" id="out-disc">0</span></div>
+          <div><span class="k">Raíces</span><span class="v" id="out-raices">x = 0</span></div>
+          <div><span class="k">Sentido</span><span class="v" id="out-sentido">▲ hacia arriba</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="teoria">
+  <div class="wrap">
+    <span class="eyebrow">02 — Teoría</span>
+    <h2>Lo esencial para trabajar con f(x) = ax² + bx + c</h2>
+
+    <div class="theory-grid">
+      <div class="card theory-card">
+        <div class="num">01</div>
+        <h3>Forma general</h3>
+        <p>Toda función cuadrática se escribe como <strong>f(x) = ax² + bx + c</strong>, con a ≠ 0. Si a = 0, la función deja de ser cuadrática y pasa a ser lineal.</p>
+        <div class="formula">f(x) = ax² + bx + c</div>
+        <div class="example">El coeficiente <strong>a</strong> determina si la parábola abre hacia arriba (a &gt; 0) o hacia abajo (a &lt; 0), y qué tan "cerrada" o "abierta" es.</div>
+      </div>
+
+      <div class="card theory-card">
+        <div class="num">02</div>
+        <h3>Vértice de la parábola</h3>
+        <p>Es el punto donde la curva cambia de sentido: el mínimo (si a &gt; 0) o el máximo (si a &lt; 0).</p>
+        <div class="formula">xv = -b / 2a<br>yv = f(xv)</div>
+        <div class="example">El vértice también define el eje de simetría de la parábola: la recta vertical x = xv.</div>
+      </div>
+
+      <div class="card theory-card">
+        <div class="num">03</div>
+        <h3>Raíces (fórmula resolvente)</h3>
+        <p>Son los valores de x donde la parábola corta al eje horizontal, es decir, f(x) = 0.</p>
+        <div class="formula">x = (-b ± √Δ) / 2a<br>Δ = b² - 4ac</div>
+        <div class="example">
+          Si Δ &gt; 0: dos raíces reales distintas.<br>
+          Si Δ = 0: una raíz real doble (la parábola "toca" el eje x).<br>
+          Si Δ &lt; 0: no hay raíces reales (la parábola no cruza el eje x).
+        </div>
+      </div>
+
+      <div class="card theory-card">
+        <div class="num">04</div>
+        <h3>Ordenada al origen</h3>
+        <p>Es el punto donde la parábola corta al eje vertical, y coincide siempre con el valor de <strong>c</strong>.</p>
+        <div class="formula">f(0) = c → punto (0, c)</div>
+        <div class="example">Por eso, al cambiar solo c en el simulador, la parábola se desplaza verticalmente sin cambiar de forma.</div>
+      </div>
+
+      <div class="card theory-card">
+        <div class="num">05</div>
+        <h3>Forma canónica</h3>
+        <p>Reescribe la función usando el vértice, y es muy útil para graficar rápido.</p>
+        <div class="formula">f(x) = a(x - xv)² + yv</div>
+        <div class="example">Permite ver de un vistazo el corrimiento horizontal (xv) y vertical (yv) respecto de la parábola básica y = x².</div>
+      </div>
+
+      <div class="card theory-card">
+        <div class="num">06</div>
+        <h3>Forma factorizada</h3>
+        <p>Cuando existen raíces reales x1 y x2, la función también se puede escribir así.</p>
+        <div class="formula">f(x) = a(x - x1)(x - x2)</div>
+        <div class="example">Es la forma más directa para identificar dónde la parábola cruza el eje x.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="actividades">
+  <div class="wrap">
+    <span class="eyebrow">03 — Actividades</span>
+    <h2>Poné a prueba lo que trabajaste</h2>
+    <p style="color:var(--ink-soft); max-width:600px;">Respondé y recibí la corrección al instante. Podés volver a intentar las veces que quieras.</p>
+
+    <div id="quiz-container" style="margin-top:24px;"></div>
+
+    <div class="card" id="resumen">
+      <span class="score">Resultado: <span id="score-val">0</span> / <span id="score-total">0</span></span>
+      <button class="btn" onclick="resetQuiz()">Reiniciar actividades</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Cuaderno interactivo de función cuadrática — material de uso docente.
+</footer>
+
+<script>
+/* ===================== SIMULADOR ===================== */
+const canvas = document.getElementById('graph');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const scale = 22; // px por unidad
+const originX = W/2, originY = H/2;
+
+const sA = document.getElementById('slider-a');
+const sB = document.getElementById('slider-b');
+const sC = document.getElementById('slider-c');
+const valA = document.getElementById('val-a');
+const valB = document.getElementById('val-b');
+const valC = document.getElementById('val-c');
+const formulaLive = document.getElementById('formula-live');
+const outVertice = document.getElementById('out-vertice');
+const outEje = document.getElementById('out-eje');
+const outDisc = document.getElementById('out-disc');
+const outRaices = document.getElementById('out-raices');
+const outSentido = document.getElementById('out-sentido');
+
+function toPx(x,y){ return [originX + x*scale, originY - y*scale]; }
+
+function fmt(n){
+  const r = Math.round(n*100)/100;
+  return (Object.is(r,-0) ? 0 : r).toString().replace('.', ',');
+}
+
+function drawGrid(){
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle = '#e7edf2';
+  ctx.lineWidth = 1;
+  for(let x=-13;x<=13;x++){
+    const [px] = toPx(x,0);
+    ctx.beginPath(); ctx.moveTo(px,0); ctx.lineTo(px,H); ctx.stroke();
+  }
+  for(let y=-13;y<=13;y++){
+    const [,py] = toPx(0,y);
+    ctx.beginPath(); ctx.moveTo(0,py); ctx.lineTo(W,py); ctx.stroke();
+  }
+  // ejes
+  ctx.strokeStyle = '#1b3a5c';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0,originY); ctx.lineTo(W,originY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(originX,0); ctx.lineTo(originX,H); ctx.stroke();
+
+  // marcas numeradas cada 2 unidades
+  ctx.fillStyle = '#4a5f78';
+  ctx.font = '11px "JetBrains Mono", monospace';
+  for(let x=-12;x<=12;x+=2){
+    if(x===0) continue;
+    const [px] = toPx(x,0);
+    ctx.fillText(x, px-6, originY+14);
+  }
+  for(let y=-12;y<=12;y+=2){
+    if(y===0) continue;
+    const [,py] = toPx(0,y);
+    ctx.fillText(y, originX+6, py+4);
+  }
+}
+
+function drawParabola(a,b,c){
+  ctx.beginPath();
+  ctx.strokeStyle = '#c1440e';
+  ctx.lineWidth = 3;
+  let first = true;
+  for(let px=0; px<=W; px++){
+    const x = (px - originX)/scale;
+    const y = a*x*x + b*x + c;
+    const py = originY - y*scale;
+    if(py < -50 || py > H+50){ first = true; continue; }
+    if(first){ ctx.moveTo(px,py); first=false; } else { ctx.lineTo(px,py); }
+  }
+  ctx.stroke();
+}
+
+function drawPoint(x,y,color,label){
+  const [px,py] = toPx(x,y);
+  if(px<0||px>W||py<0||py>H) return;
+  ctx.beginPath();
+  ctx.arc(px,py,5,0,Math.PI*2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  if(label){
+    ctx.fillStyle = '#1b3a5c';
+    ctx.font = 'bold 11px "JetBrains Mono", monospace';
+    ctx.fillText(label, px+8, py-8);
+  }
+}
+
+function drawVerticalDashed(x){
+  const [px] = toPx(x,0);
+  ctx.save();
+  ctx.setLineDash([4,4]);
+  ctx.strokeStyle = '#b8860b';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(px,0); ctx.lineTo(px,H); ctx.stroke();
+  ctx.restore();
+}
+
+function render(){
+  const a = parseFloat(sA.value);
+  const b = parseFloat(sB.value);
+  const c = parseFloat(sC.value);
+
+  valA.textContent = fmt(a);
+  valB.textContent = fmt(b);
+  valC.textContent = fmt(c);
+
+  const bTerm = b===0 ? '' : (b>0? ' + '+fmt(b)+'x' : ' - '+fmt(Math.abs(b))+'x');
+  const cTerm = c===0 ? '' : (c>0? ' + '+fmt(c) : ' - '+fmt(Math.abs(c)));
+  const aTerm = (a===1?'':(a===-1?'-':fmt(a)));
+  formulaLive.textContent = `${aTerm}x²${bTerm}${cTerm}`;
+
+  drawGrid();
+
+  if(a === 0){
+    outVertice.textContent = '— (a no puede ser 0)';
+    outEje.textContent = '—';
+    outDisc.textContent = '—';
+    outRaices.textContent = '—';
+    outSentido.textContent = '—';
+    return;
+  }
+
+  drawParabola(a,b,c);
+
+  const xv = -b/(2*a);
+  const yv = a*xv*xv + b*xv + c;
+  const disc = b*b - 4*a*c;
+
+  outVertice.textContent = `(${fmt(xv)}, ${fmt(yv)})`;
+  outEje.textContent = `x = ${fmt(xv)}`;
+  outDisc.textContent = fmt(disc);
+  outSentido.innerHTML = a>0 ? '▲ hacia arriba (mínimo)' : '▼ hacia abajo (máximo)';
+
+  let raicesTxt = '';
+  if(disc > 0){
+    const r1 = (-b + Math.sqrt(disc))/(2*a);
+    const r2 = (-b - Math.sqrt(disc))/(2*a);
+    raicesTxt = `x₁ = ${fmt(r1)}  x₂ = ${fmt(r2)}`;
+    drawPoint(r1,0,'#3f7d55','x₁');
+    drawPoint(r2,0,'#3f7d55','x₂');
+  } else if(disc === 0){
+    const r = -b/(2*a);
+    raicesTxt = `x = ${fmt(r)} (doble)`;
+    drawPoint(r,0,'#3f7d55','x');
+  } else {
+    raicesTxt = 'no hay raíces reales';
+  }
+  outRaices.textContent = raicesTxt;
+
+  drawVerticalDashed(xv);
+  drawPoint(0,c,'#b8860b','c');
+  drawPoint(xv,yv,'#1b3a5c','V');
+}
+
+[sA,sB,sC].forEach(s => s.addEventListener('input', render));
+render();
+
+/* ===================== ACTIVIDADES ===================== */
+const preguntas = [
+  {
+    tipo: 'opcion',
+    enunciado: 'En f(x) = -2x² + 4x - 1, ¿hacia dónde abre la parábola?',
+    opciones: ['Hacia arriba', 'Hacia abajo', 'No se puede saber sin graficar'],
+    correcta: 1,
+    explicacion: 'Como a = -2 (negativo), la parábola abre hacia abajo y el vértice es un máximo.'
+  },
+  {
+    tipo: 'opcion',
+    enunciado: 'En f(x) = 3x² - 5x + 2, ¿cuál es la ordenada al origen?',
+    opciones: ['3', '-5', '2'],
+    correcta: 2,
+    explicacion: 'La ordenada al origen es siempre el valor de c. Acá c = 2, así que la parábola corta al eje y en (0, 2).'
+  },
+  {
+    tipo: 'opcion',
+    enunciado: 'Si el discriminante de una función cuadrática es Δ = -8, ¿qué se puede afirmar sobre sus raíces?',
+    opciones: ['Tiene dos raíces reales distintas', 'Tiene una raíz real doble', 'No tiene raíces reales'],
+    correcta: 2,
+    explicacion: 'Cuando Δ < 0, la parábola no corta al eje x, por lo tanto no existen raíces reales.'
+  },
+  {
+    tipo: 'numerica',
+    enunciado: 'Calculá la coordenada x del vértice de f(x) = x² - 6x + 5. (usá xv = -b/2a)',
+    respuesta: 3,
+    tolerancia: 0.01,
+    explicacion: 'xv = -(-6)/(2·1) = 6/2 = 3.'
+  },
+  {
+    tipo: 'numerica',
+    enunciado: 'Calculá una de las raíces de f(x) = x² - 4 (hay dos, ingresá la positiva).',
+    respuesta: 2,
+    tolerancia: 0.01,
+    explicacion: 'x² - 4 = 0 → x² = 4 → x = ±2. La raíz positiva es x = 2.'
+  }
+];
+
+let respuestas = new Array(preguntas.length).fill(null);
+
+function renderQuiz(){
+  const cont = document.getElementById('quiz-container');
+  cont.innerHTML = '';
+  preguntas.forEach((p, i) => {
+    const item = document.createElement('div');
+    item.className = 'card quiz-item';
+    let inner = `<p class="q">${i+1}. ${p.enunciado}</p>`;
+
+    if(p.tipo === 'opcion'){
+      inner += '<div class="options">';
+      p.opciones.forEach((op, j) => {
+        inner += `<button class="opt" data-q="${i}" data-op="${j}" onclick="checkOpcion(${i},${j})">${op}</button>`;
+      });
+      inner += '</div>';
+    } else {
+      inner += `<div class="numeric-check">
+        <input type="number" step="any" id="num-${i}" placeholder="x = ">
+        <button class="btn" onclick="checkNumerica(${i})">Corregir</button>
+      </div>`;
+    }
+    inner += `<div class="feedback" id="fb-${i}"></div>`;
+    item.innerHTML = inner;
+    cont.appendChild(item);
+  });
+  document.getElementById('score-total').textContent = preguntas.length;
+  updateScore();
+}
+
+function updateScore(){
+  const ok = respuestas.filter(r => r === true).length;
+  document.getElementById('score-val').textContent = ok;
+}
+
+function checkOpcion(i,j){
+  if(respuestas[i] !== null) return; // ya respondida
+  const p = preguntas[i];
+  const buttons = document.querySelectorAll(`.opt[data-q="${i}"]`);
+  const fb = document.getElementById(`fb-${i}`);
+  const esCorrecta = j === p.correcta;
+  respuestas[i] = esCorrecta;
+
+  buttons.forEach(btn => {
+    const op = parseInt(btn.dataset.op);
+    if(op === p.correcta) btn.classList.add('correct');
+    else if(op === j) btn.classList.add('incorrect');
+    btn.disabled = true;
+  });
+
+  fb.textContent = (esCorrecta ? '✓ ¡Correcto! ' : '✗ Incorrecto. ') + p.explicacion;
+  fb.className = 'feedback ' + (esCorrecta ? 'ok' : 'bad');
+  updateScore();
+}
+
+function checkNumerica(i){
+  if(respuestas[i] === true) return;
+  const p = preguntas[i];
+  const input = document.getElementById(`num-${i}`);
+  const fb = document.getElementById(`fb-${i}`);
+  const val = parseFloat(input.value);
+
+  if(isNaN(val)){
+    fb.textContent = 'Ingresá un número.';
+    fb.className = 'feedback bad';
+    return;
+  }
+
+  const esCorrecta = Math.abs(val - p.respuesta) <= p.tolerancia;
+  respuestas[i] = esCorrecta;
+  fb.textContent = (esCorrecta ? '✓ ¡Correcto! ' : '✗ Todavía no. ') + p.explicacion;
+  fb.className = 'feedback ' + (esCorrecta ? 'ok' : 'bad');
+  if(esCorrecta) input.disabled = true;
+  updateScore();
+}
+
+function resetQuiz(){
+  respuestas = new Array(preguntas.length).fill(null);
+  renderQuiz();
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
